@@ -1,6 +1,7 @@
+import { useState } from "react";
 import svgPaths from "./svg-vbsdnst9mp";
 import clsx from "clsx";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import imgQuestionNumber1040X1040Png from "../assets/ef1f475576721bddd2cb43425e79de367b1384c8.png";
 import imgQuestionNumber1040X1040Png1 from "../assets/77db115599b1183ec5ffbd3cc3d2284c1c414c58.png";
 import imgImage104 from "../assets/109897e9c97c07f132ed32490a484bfc393bb113.png";
@@ -138,11 +139,12 @@ type Helper5Props = {
   additionalClassNames?: string;
 };
 
-function Helper5({ additionalClassNames = "" }: Helper5Props) {
+function Helper5({ additionalClassNames = "", isExpanded = false }: Helper5Props & { isExpanded?: boolean }) {
   return (
     <div
       className={clsx(
-        "absolute flex h-[13.99px] items-center justify-center left-[90.65%] right-[8.77%]",
+        "absolute flex h-[13.99px] items-center justify-center left-[90.65%] right-[8.77%] transition-transform duration-300",
+        isExpanded ? "rotate-180" : "",
         additionalClassNames,
       )}
     >
@@ -152,6 +154,129 @@ function Helper5({ additionalClassNames = "" }: Helper5Props) {
           data-name="Horizontal Divider"
         />
       </div>
+    </div>
+  );
+}
+
+const scrollToSection = (id: string) => {
+  console.log('scrollToSection called with id:', id);
+  const element = document.getElementById(id);
+  console.log('Found element:', element);
+  if (element) {
+    element.scrollIntoView({ behavior: 'smooth' });
+    console.log('Scrolling to element:', id);
+  } else {
+    console.warn('Element not found with id:', id);
+  }
+};
+
+function MobileMenu({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const menuItems = [
+    { label: "About", id: "about" },
+    { label: "Services", id: "services" },
+    { label: "Pricing", id: "pricing" },
+    { label: "FAQs", id: "faq" },
+    { label: "Contact", id: "contact" }
+  ];
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0, x: "100%" }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: "100%" }}
+          transition={{ duration: 0.4, ease: [0.25, 1, 0.5, 1] }}
+          className="fixed inset-0 bg-[#0d114d] z-[9999] flex flex-col items-center justify-center gap-12 text-white font-['Figtree:SemiBold',sans-serif] text-3xl"
+        >
+          <motion.button
+            whileHover={{ scale: 1.1, rotate: 90 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={onClose}
+            className="absolute top-8 right-8 text-white p-2"
+          >
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </motion.button>
+
+          <div className="flex flex-col items-center gap-8">
+            {menuItems.map((item, index) => (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 * (index + 1) }}
+                className="cursor-pointer hover:text-[#ffdb51] transition-colors"
+                onClick={() => {
+                  scrollToSection(item.id);
+                  onClose();
+                }}
+              >
+                {item.label}
+              </motion.div>
+            ))}
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.8 }}
+            className="absolute bottom-12 flex flex-col items-center gap-4 px-6 text-center"
+          >
+            <div className="bg-[#ffdb51] text-[#0d114d] px-8 py-4 rounded-full text-lg cursor-pointer" onClick={() => { scrollToSection('pricing'); onClose(); }}>
+              Get Started Now
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function FAQItem({ question, answer }: { question: string; answer: string }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleClick = () => {
+    console.log('FAQ clicked:', question);
+    setIsOpen(!isOpen);
+  };
+
+  return (
+    <div className="bg-[#f7f5f1] content-stretch flex flex-col items-start overflow-hidden relative rounded-[16px] shrink-0 w-full mb-4 pointer-events-auto">
+      <div
+        className="h-[71.99px] relative rounded-[16px] shrink-0 w-full cursor-pointer flex items-center justify-between px-[23.99px] pointer-events-auto"
+        onClick={handleClick}
+        role="button"
+        tabIndex={0}
+        onKeyPress={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            handleClick();
+          }
+        }}
+      >
+        <div className="flex flex-col font-['Figtree:Medium',sans-serif] font-medium justify-center leading-[1.2] text-[#0d114d] text-[16px] w-[80%] pointer-events-none">
+          <p>{question}</p>
+        </div>
+        <div className="relative size-[14px] pointer-events-none">
+          <Helper5 additionalClassNames="!relative !left-0 !right-0" isExpanded={isOpen} />
+        </div>
+      </div>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="w-full overflow-hidden"
+          >
+            <div className="px-[23.99px] pb-[24px] text-[#4a4a4a] text-[14px] leading-[1.6] font-['Figtree:Regular',sans-serif]">
+              {answer}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -485,13 +610,19 @@ type LinkTextProps = {
 };
 
 function LinkText({ text }: LinkTextProps) {
+  const handleClick = () => {
+    console.log('LinkText clicked, navigating to services');
+    scrollToSection('services');
+  };
+
   return (
     <motion.div
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      className="bg-[#ffdb51] cursor-pointer active:opacity-90 transition-shadow hover:shadow-lg hover:shadow-[#ffdb51]/30 content-stretch flex items-center justify-center px-[24px] py-[18px] relative rounded-[200px] shrink-0"
+      className="bg-[#ffdb51] cursor-pointer active:opacity-90 transition-shadow hover:shadow-lg hover:shadow-[#ffdb51]/30 content-stretch flex items-center justify-center px-[24px] py-[18px] relative rounded-[200px] shrink-0 pointer-events-auto"
+      onClick={handleClick}
     >
-      <div className="flex flex-col font-['Figtree:Medium',sans-serif] font-medium justify-center leading-[0] relative shrink-0 text-[#0d114d] text-[14px] text-center text-nowrap tracking-[-0.056px]">
+      <div className="flex flex-col font-['Figtree:Medium',sans-serif] font-medium justify-center leading-[0] relative shrink-0 text-[#0d114d] text-[14px] text-center text-nowrap tracking-[-0.056px] pointer-events-none">
         <p className="leading-[21.33px]">{text}</p>
       </div>
     </motion.div>
@@ -522,19 +653,27 @@ function Frame34() {
 
 
 function Link() {
+  const handleClick = () => {
+    console.log('Join the Class clicked, navigating to pricing');
+    scrollToSection('pricing');
+  };
+
   return (
-    <div
-      className="content-stretch flex items-center justify-center px-[25px] py-[18px] relative rounded-[200px] shrink-0"
+    <motion.div
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.95 }}
+      className="content-stretch flex items-center justify-center px-[25px] py-[18px] relative rounded-[200px] shrink-0 cursor-pointer pointer-events-auto"
       data-name="Link"
+      onClick={handleClick}
     >
       <div
         aria-hidden="true"
         className="absolute border border-solid border-white inset-0 pointer-events-none rounded-[200px]"
       />
-      <div className="flex flex-col font-['Figtree:Medium',sans-serif] font-medium justify-center leading-[0] relative shrink-0 text-[14px] text-center text-nowrap text-white tracking-[-0.056px]">
+      <div className="flex flex-col font-['Figtree:Medium',sans-serif] font-medium justify-center leading-[0] relative shrink-0 text-[14px] text-center text-nowrap text-white tracking-[-0.056px] pointer-events-none">
         <p className="leading-[21.33px]">Join the Class</p>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -732,23 +871,33 @@ function Frame() {
 }
 
 function Link1() {
+  const handleClick = () => {
+    console.log('Get Started clicked, navigating to pricing');
+    scrollToSection('pricing');
+  };
+
   return (
-    <div
-      className="bg-[#ffdb51] content-stretch flex items-center justify-center px-[16px] py-[12px] relative rounded-[200px] shrink-0"
+    <motion.div
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.95 }}
+      className="bg-[#ffdb51] content-stretch flex items-center justify-center px-[16px] py-[12px] relative rounded-[200px] shrink-0 cursor-pointer pointer-events-auto"
       data-name="Link"
+      onClick={handleClick}
     >
-      <div className="flex flex-col font-['Figtree:Medium',sans-serif] font-medium justify-center leading-[0] relative shrink-0 text-[#0d114d] text-[12px] text-center text-nowrap tracking-[-0.056px]">
+      <div className="flex flex-col font-['Figtree:Medium',sans-serif] font-medium justify-center leading-[0] relative shrink-0 text-[#0d114d] text-[12px] text-center text-nowrap tracking-[-0.056px] pointer-events-none">
         <p className="leading-[17.15px]">Get Started</p>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
-function ButtonOpenMenu() {
+function ButtonOpenMenu({ onClick }: { onClick?: () => void }) {
   return (
-    <div
-      className="h-[40px] relative shrink-0 w-[23.99px]"
+    <motion.div
+      whileTap={{ scale: 0.9 }}
+      className="h-[40px] relative shrink-0 w-[23.99px] cursor-pointer"
       data-name="Button - Open menu"
+      onClick={onClick}
     >
       <div
         className="absolute bg-white h-[1.99px] left-0 right-0 top-[calc(50%-5.98px)] translate-y-[-50%]"
@@ -762,20 +911,20 @@ function ButtonOpenMenu() {
         className="absolute bg-white h-[1.99px] left-0 right-0 top-[calc(50%+5.98px)] translate-y-[-50%]"
         data-name="Horizontal Divider"
       />
-    </div>
+    </motion.div>
   );
 }
 
-function Frame33() {
+function Frame33({ onMenuClick }: { onMenuClick?: () => void }) {
   return (
     <div className="content-stretch flex gap-[19px] items-start relative shrink-0">
       <Link1 />
-      <ButtonOpenMenu />
+      <ButtonOpenMenu onClick={onMenuClick} />
     </div>
   );
 }
 
-function Container() {
+function Container({ onMenuClick }: { onMenuClick?: () => void }) {
   return (
     <div
       className="absolute content-stretch flex h-[80px] items-center justify-between left-[calc(50%+1px)] px-0 py-[17px] top-1/2 translate-x-[-50%] translate-y-[-50%] w-[351px]"
@@ -786,26 +935,26 @@ function Container() {
         className="h-[0.01px] shrink-0 w-[63px]"
         data-name="Nav - Primary Navigation"
       />
-      <Frame33 />
+      <Frame33 onMenuClick={onMenuClick} />
     </div>
   );
 }
 
-function Header() {
+function Header({ onMenuClick }: { onMenuClick?: () => void }) {
   return (
     <div
-      className="absolute bg-[#fd4d26] h-[80px] left-0 top-0 w-[393px]"
+      className="absolute bg-[#fd4d26] h-[80px] left-0 top-0 w-full"
       data-name="Header"
     >
-      <Container />
+      <Container onMenuClick={onMenuClick} />
     </div>
   );
 }
 
-function Frame32() {
+function Frame32({ onMenuClick }: { onMenuClick?: () => void }) {
   return (
-    <div className="absolute bg-[#fd4d26] h-[852px] left-0 overflow-none top-0 w-[393px]">
-      <Header />
+    <div className="absolute bg-[#fd4d26] h-[852px] left-0 overflow-none top-0 w-full">
+      <Header onMenuClick={onMenuClick} />
       <Frame35 />
       <Item />
       <LeahHeroCard1976X1064Webp />
@@ -2089,120 +2238,29 @@ function Header4() {
   );
 }
 
-function Heading3Button() {
-  return (
-    <div
-      className="h-[71.99px] relative rounded-[16px] shrink-0 w-[342.02px]"
-      data-name="Heading 3 → Button"
-    >
-      <div className="absolute flex flex-col font-['Figtree:Medium',sans-serif] font-medium justify-center leading-[0] left-[23.99px] text-[#0d114d] text-[16px] top-[35.18px] translate-y-[-50%] w-[246.94px]">
-        <p className="leading-[20px]">
-          How do I sign up for AcemyX
-        </p>
-      </div>
-      <Helper5 additionalClassNames="top-[28.99px]" />
-      <div
-        className="absolute bg-[#0d114d] h-[1.99px] left-[88.9%] right-[7.01%] top-[34.99px]"
-        data-name="Horizontal Divider"
-      />
-    </div>
-  );
-}
+const faqData = [
+  {
+    question: "How do I sign up for AcemyX?",
+    answer: "You can sign up by clicking the 'Get Started' button at the top of the page. Follow the prompts to create your account and start your learning journey."
+  },
 
-function Background3() {
-  return (
-    <div
-      className="bg-[#f7f5f1] content-stretch flex flex-col items-start overflow-clip relative rounded-[16px] shrink-0 w-full"
-      data-name="Background"
-    >
-      <Heading3Button />
-    </div>
-  );
-}
-
-function Heading3Button1() {
-  return (
-    <div
-      className="h-[71.99px] relative rounded-[16px] shrink-0 w-[342.02px]"
-      data-name="Heading 3 → Button"
-    >
-      <div className="absolute flex flex-col font-['Figtree:Medium',sans-serif] font-medium justify-center leading-[0] left-[23.99px] text-[#0d114d] text-[16px] top-[35.19px] translate-y-[-50%] w-[232.23px]">
-        <p className="leading-[20px]">
-          What subjects are available on the platform?
-        </p>
-      </div>
-      <Helper5 additionalClassNames="top-[28.99px]" />
-      <div
-        className="absolute bg-[#0d114d] h-[1.99px] left-[88.9%] right-[7.01%] top-[34.99px]"
-        data-name="Horizontal Divider"
-      />
-    </div>
-  );
-}
-
-function Background4() {
-  return (
-    <div
-      className="bg-[#f7f5f1] content-stretch flex flex-col items-start overflow-clip relative rounded-[16px] shrink-0 w-full"
-      data-name="Background"
-    >
-      <Heading3Button1 />
-    </div>
-  );
-}
-
-function Heading3Button2() {
-  return (
-    <div
-      className="h-[71.99px] relative rounded-[16px] shrink-0 w-[342.02px]"
-      data-name="Heading 3 → Button"
-    >
-      <div className="absolute flex flex-col font-['Figtree:Medium',sans-serif] font-medium justify-center leading-[0] left-[23.99px] text-[#0d114d] text-[16px] top-[35.18px] translate-y-[-50%] w-[199.27px]">
-        <p className="leading-[20px]">
-          How do practice tests on Moodle work?
-        </p>
-      </div>
-      <Helper5 additionalClassNames="top-[28.98px]" />
-      <div
-        className="absolute bg-[#0d114d] h-[1.99px] left-[88.9%] right-[7.01%] top-[34.98px]"
-        data-name="Horizontal Divider"
-      />
-    </div>
-  );
-}
-
-function Background5() {
-  return (
-    <div
-      className="bg-[#f7f5f1] content-stretch flex flex-col items-start overflow-clip relative rounded-[16px] shrink-0 w-full"
-      data-name="Background"
-    >
-      <Heading3Button2 />
-    </div>
-  );
-}
-
-function Background6() {
-  return (
-    <div
-      className="bg-[#f7f5f1] content-stretch flex flex-col items-start overflow-clip relative rounded-[16px] shrink-0 w-full"
-      data-name="Background"
-    >
-      <Heading3ButtonText text="What unique services does AcemyX offer?" />
-    </div>
-  );
-}
-
-function Background7() {
-  return (
-    <div
-      className="bg-[#f7f5f1] content-stretch flex flex-col items-start overflow-clip relative rounded-[16px] shrink-0 w-full"
-      data-name="Background"
-    >
-      <Heading3ButtonText text="Can organizations use AcemyX for their members?" />
-    </div>
-  );
-}
+  {
+    question: "What subjects are available on the platform?",
+    answer: "We offer a wide range of subjects including Mathematics, English, Physics, Chemistry, Biology, and many more tailored specifically for JAMB, WAEC, and Post-UTME exams."
+  },
+  {
+    question: "How do practice tests work?",
+    answer: "Our practice tests are designed to mimic real exam environments. You can take them anytime, anywhere, and get instant feedback and detailed explanations for every answer."
+  },
+  {
+    question: "What unique services does AcemyX offer?",
+    answer: "We provide AI-powered personalized learning paths, interactive mock exams, a progress leaderboard, and access to a community of dedicated mentors."
+  },
+  {
+    question: "Can organizations use AcemyX for their members?",
+    answer: "Absolutely! We offer bulk subscription plans and dedicated monitoring dashboards for schools, tutoring centers, and other educational organizations."
+  }
+];
 
 function Container1() {
   return (
@@ -2210,11 +2268,9 @@ function Container1() {
       className="absolute content-stretch flex flex-col gap-[16px] items-start left-[calc(50%+0.51px)] top-[138px] translate-x-[-50%] w-[342.02px]"
       data-name="Container"
     >
-      <Background3 />
-      <Background4 />
-      <Background5 />
-      <Background6 />
-      <Background7 />
+      {faqData.map((faq, index) => (
+        <FAQItem key={index} question={faq.question} answer={faq.answer} />
+      ))}
     </div>
   );
 }
@@ -2302,7 +2358,7 @@ function Container2() {
 function Section2() {
   return (
     <div
-      className="absolute bg-[#010105] h-[382px] left-1/2 top-[8210px] translate-x-[-50%] w-[393px]"
+      className="absolute bg-[#010105] h-[382px] left-0 top-[8210px] w-full"
       data-name="Section"
     >
       <Container2 />
@@ -2412,8 +2468,9 @@ function List() {
 function Link4() {
   return (
     <div
-      className="absolute h-[19.09px] left-[0.99px] top-[0.57px] w-[44.99px]"
+      className="absolute h-[19.09px] left-[0.99px] top-[0.57px] w-[44.99px] cursor-pointer"
       data-name="Link"
+      onClick={() => scrollToSection('about')}
     >
       <div className="absolute flex flex-col font-['Figtree:SemiBold',sans-serif] font-semibold h-[19.09px] justify-center leading-[0] left-0 text-[16px] text-white top-[9.55px] tracking-[-0.056px] translate-y-[-50%] w-[45.327px]">
         <p className="leading-[24px]">About</p>
@@ -2425,8 +2482,9 @@ function Link4() {
 function ItemLink2() {
   return (
     <div
-      className="h-[17.27px] opacity-80 relative shrink-0 w-full"
+      className="h-[17.27px] opacity-80 relative shrink-0 w-full cursor-pointer hover:opacity-100 transition-opacity"
       data-name="Item → Link"
+      onClick={() => scrollToSection('services')}
     >
       <div className="absolute flex flex-col font-['Figtree:Regular',sans-serif] font-normal h-[17.27px] justify-center leading-[0] left-0 text-[14px] text-white top-[8.64px] tracking-[-0.056px] translate-y-[-50%] w-[83.579px]">
         <p className="leading-[20px]">How it Works</p>
@@ -2438,8 +2496,9 @@ function ItemLink2() {
 function ItemLink3() {
   return (
     <div
-      className="h-[17.27px] opacity-80 relative shrink-0 w-[42.5px]"
+      className="h-[17.27px] opacity-80 relative shrink-0 w-[42.5px] cursor-pointer hover:opacity-100 transition-opacity"
       data-name="Item → Link"
+      onClick={() => scrollToSection('pricing')}
     >
       <div className="absolute flex flex-col font-['Figtree:Regular',sans-serif] font-normal h-[17.27px] justify-center leading-[0] left-0 text-[14px] text-white top-[8.64px] tracking-[-0.056px] translate-y-[-50%] w-[42.83px]">
         <p className="leading-[20px]">Pricing</p>
@@ -2451,8 +2510,9 @@ function ItemLink3() {
 function ItemLink4() {
   return (
     <div
-      className="h-[17.27px] opacity-80 relative shrink-0 w-[34.3px]"
+      className="h-[17.27px] opacity-80 relative shrink-0 w-[34.3px] cursor-pointer hover:opacity-100 transition-opacity"
       data-name="Item → Link"
+      onClick={() => scrollToSection('faq')}
     >
       <div className="absolute flex flex-col font-['Figtree:Regular',sans-serif] font-normal h-[17.27px] justify-center leading-[0] left-0 text-[14px] text-white top-[8.64px] tracking-[-0.056px] translate-y-[-50%] w-[34.604px]">
         <p className="leading-[20px]">FAQs</p>
@@ -2464,8 +2524,9 @@ function ItemLink4() {
 function ItemLink5() {
   return (
     <div
-      className="h-[17.27px] opacity-80 relative shrink-0 w-[51.32px]"
+      className="h-[17.27px] opacity-80 relative shrink-0 w-[51.32px] cursor-pointer hover:opacity-100 transition-opacity"
       data-name="Item → Link"
+      onClick={() => scrollToSection('reviews')}
     >
       <div className="absolute flex flex-col font-['Figtree:Regular',sans-serif] font-normal h-[17.27px] justify-center leading-[0] left-0 text-[14px] text-white top-[8.64px] tracking-[-0.056px] translate-y-[-50%] w-[51.677px]">
         <p className="leading-[20px]">Reviews</p>
@@ -2477,8 +2538,9 @@ function ItemLink5() {
 function ItemLink6() {
   return (
     <div
-      className="h-[17.27px] opacity-80 relative shrink-0 w-[70.61px]"
+      className="h-[17.27px] opacity-80 relative shrink-0 w-[70.61px] cursor-pointer hover:opacity-100 transition-opacity"
       data-name="Item → Link"
+      onClick={() => scrollToSection('contact')}
     >
       <div className="absolute flex flex-col font-['Figtree:Regular',sans-serif] font-normal h-[17.27px] justify-center leading-[0] left-0 text-[14px] text-white top-[8.64px] tracking-[-0.056px] translate-y-[-50%] w-[70.919px]">
         <p className="leading-[20px]">Contact Us</p>
@@ -2660,8 +2722,9 @@ function Link7() {
 function ItemLink11() {
   return (
     <div
-      className="h-[17.27px] opacity-80 relative shrink-0 w-full"
+      className="h-[17.27px] opacity-80 relative shrink-0 w-full cursor-pointer hover:opacity-100 transition-opacity"
       data-name="Item → Link"
+      onClick={() => scrollToSection('services')}
     >
       <div className="absolute flex flex-col font-['Figtree:Regular',sans-serif] font-normal h-[17.27px] justify-center leading-[0] left-0 text-[14px] text-white top-[8.64px] tracking-[-0.056px] translate-y-[-50%] w-[109.209px]">
         <p className="leading-[20px]">JAMB Prep</p>
@@ -2673,8 +2736,9 @@ function ItemLink11() {
 function ItemLink12() {
   return (
     <div
-      className="h-[17.27px] opacity-80 relative shrink-0 w-[86.8px]"
+      className="h-[17.27px] opacity-80 relative shrink-0 w-[86.8px] cursor-pointer hover:opacity-100 transition-opacity"
       data-name="Item → Link"
+      onClick={() => scrollToSection('services')}
     >
       <div className="absolute flex flex-col font-['Figtree:Regular',sans-serif] font-normal h-[17.27px] justify-center leading-[0] left-0 text-[14px] text-white top-[8.64px] tracking-[-0.056px] translate-y-[-50%] w-[87.134px]">
         <p className="leading-[20px]">WAEC Tutor</p>
@@ -2737,7 +2801,7 @@ function Container3() {
 function Background8() {
   return (
     <div
-      className="absolute bg-[#030410] h-[651px] left-1/2 top-[8592px] translate-x-[-50%] w-[393px]"
+      className="absolute bg-[#030410] h-[651px] left-0 top-[8592px] w-full"
       data-name="Background"
     >
       <Container3 />
@@ -2811,29 +2875,57 @@ function Background9() {
 }
 
 export default function IPhone1415Pro() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }
+    }
+  };
+
   return (
-    <div
-      className="bg-white relative size-full"
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      className="bg-white relative size-full min-h-screen overflow-x-hidden pointer-events-auto"
       data-name="iPhone 14 & 15 Pro - 1"
     >
-      <Frame32 />
-      <Section />
-      <Header1 />
-      <Header2 />
-      <Frame43 />
-      <Frame47 />
-      <Frame50 />
-      <Frame49 />
-      <Frame9 />
-      <Frame22 />
-      <PricingCard />
-      <PricingCard1 />
-      <PricingCard2 />
-      <QuestionNumber1040X1040Png2 />
-      <Section1 />
-      <Section2 />
-      <Background8 />
-      <Background9 />
-    </div>
+      <MobileMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+
+      <motion.div id="hero" variants={itemVariants} className="pointer-events-auto">
+        <Frame32 onMenuClick={() => setIsMenuOpen(true)} />
+      </motion.div>
+      <motion.div id="about" variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }} className="pointer-events-auto"><Section /></motion.div>
+      <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }} className="pointer-events-auto"><Header1 /></motion.div>
+      <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }} className="pointer-events-auto"><Header2 /></motion.div>
+      <motion.div id="services" variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }} className="pointer-events-auto"><Frame43 /></motion.div>
+      <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }} className="pointer-events-auto"><Frame47 /></motion.div>
+      <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }} className="pointer-events-auto"><Frame50 /></motion.div>
+      <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }} className="pointer-events-auto"><Frame49 /></motion.div>
+      <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }} className="pointer-events-auto"><Frame9 /></motion.div>
+      <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }} className="pointer-events-auto"><Frame22 /></motion.div>
+      <motion.div id="pricing" variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} className="pointer-events-auto"><PricingCard /></motion.div>
+      <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} className="pointer-events-auto"><PricingCard1 /></motion.div>
+      <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} className="pointer-events-auto"><PricingCard2 /></motion.div>
+      <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} className="pointer-events-auto"><QuestionNumber1040X1040Png2 /></motion.div>
+      <motion.div id="faq" variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} className="pointer-events-auto"><Section1 /></motion.div>
+      <motion.div id="contact" variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} className="pointer-events-auto"><Section2 /></motion.div>
+      <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} className="pointer-events-auto"><Background8 /></motion.div>
+      <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} className="pointer-events-auto"><Background9 /></motion.div>
+    </motion.div>
   );
 }

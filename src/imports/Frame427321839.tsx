@@ -15,6 +15,19 @@ import imgFrame4 from "../assets/6fbd75085c84c90299fa9d8a21a7bcaf3126d410.png";
 import imgFrame5 from "../assets/05be041b58b5e1fe37be4a6bb5a74f76d7c0f06d.png";
 import { imgGroup, imgGroup1, imgGroup2 } from "./svg-wpv7v";
 
+// Scroll helper function for desktop navigation
+const scrollToSection = (id: string) => {
+  console.log('Desktop scrollToSection called with id:', id);
+  const element = document.getElementById(id);
+  console.log('Desktop found element:', element);
+  if (element) {
+    element.scrollIntoView({ behavior: 'smooth' });
+    console.log('Desktop scrolling to element:', id);
+  } else {
+    console.warn('Desktop element not found with id:', id);
+  }
+};
+
 function Wrapper4({ children }: React.PropsWithChildren<{}>) {
   return (
     <div className="relative shrink-0 size-[24px]">
@@ -294,13 +307,25 @@ type LinkText1Props = {
 };
 
 function LinkText1({ text, additionalClassNames = "" }: LinkText1Props) {
+  const handleClick = () => {
+    console.log('Desktop LinkText1 clicked:', text);
+    if (text.includes('Join')) {
+      scrollToSection('pricing');
+    }
+  };
+
   return (
-    <div className={clsx("content-stretch flex items-center justify-center px-[25px] py-[18px] relative rounded-[200px] shrink-0", additionalClassNames)}>
+    <motion.div
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.95 }}
+      onClick={handleClick}
+      className={clsx("content-stretch flex items-center justify-center px-[25px] py-[18px] relative rounded-[200px] shrink-0 cursor-pointer pointer-events-auto", additionalClassNames)}
+    >
       <div aria-hidden="true" className="absolute border border-solid border-white inset-0 pointer-events-none rounded-[200px]" />
-      <div className="flex flex-col font-['Figtree:Medium',sans-serif] font-medium justify-center leading-[0] relative shrink-0 text-[16px] text-center text-nowrap text-white tracking-[-0.056px]">
+      <div className="flex flex-col font-['Figtree:Medium',sans-serif] font-medium justify-center leading-[0] relative shrink-0 text-[16px] text-center text-nowrap text-white tracking-[-0.056px] pointer-events-none">
         <p className="leading-[21.33px]">{text}</p>
       </div>
-    </div>
+    </motion.div>
   );
 }
 type LinkTextProps = {
@@ -309,13 +334,23 @@ type LinkTextProps = {
 };
 
 function LinkText({ text, additionalClassNames = "" }: LinkTextProps) {
+  const handleClick = () => {
+    console.log('Desktop LinkText clicked:', text);
+    if (text.includes('Free') || text.includes('Try')) {
+      scrollToSection('services');
+    } else if (text.includes('Started') || text.includes('Guided')) {
+      scrollToSection('pricing');
+    }
+  };
+
   return (
     <motion.div
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      className={clsx("bg-[#ffdb51] cursor-pointer hover:shadow-lg hover:shadow-[#ffdb51]/30 transition-all content-stretch flex items-center justify-center px-[24px] py-[18px] relative rounded-[200px] shrink-0", additionalClassNames)}
+      onClick={handleClick}
+      className={clsx("bg-[#ffdb51] cursor-pointer hover:shadow-lg hover:shadow-[#ffdb51]/30 transition-all content-stretch flex items-center justify-center px-[24px] py-[18px] relative rounded-[200px] shrink-0 pointer-events-auto", additionalClassNames)}
     >
-      <div className="flex flex-col font-['Figtree:Medium',sans-serif] font-medium justify-center leading-[0] relative shrink-0 text-[#0d114d] text-[16px] text-center text-nowrap tracking-[-0.056px]">
+      <div className="flex flex-col font-['Figtree:Medium',sans-serif] font-medium justify-center leading-[0] relative shrink-0 text-[#0d114d] text-[16px] text-center text-nowrap tracking-[-0.056px] pointer-events-none">
         <p className="leading-[21.33px]">{text}</p>
       </div>
     </motion.div>
@@ -2128,11 +2163,11 @@ function Section2() {
 export default function Frame60() {
   return (
     <div className="bg-white relative size-full">
-      <Section />
+      <div id="hero"><Section /></div>
       <Header />
-      <Frame45 />
+      <div id="about"><Frame45 /></div>
       <Frame47 />
-      <Header1 />
+      <div id="services"><Header1 /></div>
       <div className="absolute flex flex-col font-['Inter_Tight:Regular',sans-serif] justify-center leading-[0] left-[calc(16.67%+466.67px)] not-italic text-[#0d114d] text-[40px] text-center top-[2152px] translate-x-[-50%] translate-y-[-50%] w-[720px]">
         <p className="leading-[44px]">Trusted by Students Across Nigeria.</p>
       </div>
@@ -2144,13 +2179,15 @@ export default function Frame60() {
       <Header2 />
       <Frame33 />
       <Frame46 />
-      <PricingCard />
-      <PricingCard1 />
-      <PricingCard2 />
+      <div id="pricing">
+        <PricingCard />
+        <PricingCard1 />
+        <PricingCard2 />
+      </div>
       <Frame7 />
-      <Section1 />
+      <div id="faq"><Section1 /></div>
       <Group4 />
-      <Section2 />
+      <div id="contact"><Section2 /></div>
     </div>
   );
 }
